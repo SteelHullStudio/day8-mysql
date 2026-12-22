@@ -1,5 +1,9 @@
 # d8-mysql
 
+MariaDB and MySQL for 7 Days to Die servers that run [Day8](https://day8.steelhullstudio.nl/): asynchronous queries and prepared statements from Lua, for any resource that needs a database.
+
+**More about it:** https://day8.steelhullstudio.nl/resources/r/2-d8-mysql
+
 Standalone asynchronous MariaDB / MySQL database resource for Day8.
 Keeps **Day8Core** 100% database-agnostic and separate from **ORP** or any other framework.
 
