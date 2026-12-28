@@ -1,4 +1,4 @@
--- d8-mysql: standalone asynchronous MariaDB / MySQL resource for Day8 (oxmysql-style exports).
+-- d8-mysql: standalone asynchronous MariaDB / MySQL resource for Day8 (callback exports, values as ? parameters).
 -- Keeps Day8Core 100% database-agnostic: ORP and any other framework simply `ensure d8-mysql`
 -- and call exports['d8-mysql']:query / single / scalar / insert / update / execute / transaction / ready.
 
@@ -83,7 +83,7 @@ local function run(mode, sql, params, cb)
     end, mode)
 end
 
--- ---- Public exports (oxmysql-style) ----
+-- ---- Public exports: the answer comes back in a callback ----
 
 exports('query', function(sql, params, cb) run('query', sql, params, cb) end)
 exports('single', function(sql, params, cb) run('single', sql, params, cb) end)

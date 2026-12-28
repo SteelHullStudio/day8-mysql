@@ -4,6 +4,8 @@ MariaDB and MySQL for 7 Days to Die servers that run [Day8](https://day8.steelhu
 
 **More about it:** https://day8.steelhullstudio.nl/resources/r/2-d8-mysql
 
+**Download:** [GitHub](https://github.com/SteelHullStudio/day8-mysql) (Code, then Download ZIP). Install: copy `resources/d8-mysql` into your server's `resources/` folder and follow [Server setup](#server-setup); it sets no minimum Day8Core, use the current stable one. Questions, bugs and ideas: [issues](https://github.com/SteelHullStudio/day8-mysql/issues) or the [Day8 forum](https://day8.steelhullstudio.nl/forum/).
+
 Standalone asynchronous MariaDB / MySQL database resource for Day8.
 Keeps **Day8Core** 100% database-agnostic and separate from **ORP** or any other framework.
 
