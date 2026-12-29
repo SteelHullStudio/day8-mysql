@@ -48,10 +48,59 @@ end)
 ```
 
 ## Server setup
-1. Run `bridge/d8_mysql_bridge.py` alongside your MariaDB server (binds `127.0.0.1:3307` by default, prepared statements only).
-2. Allow `127.0.0.1` in `day8.cfg`:
+
+The resource talks to a small program next to your database, the bridge. It is one Python file, `bridge/d8_mysql_bridge.py`, and it only runs prepared statements.
+
+1. **Make a database with a user of its own.** In MariaDB or MySQL:
+   ```sql
+   CREATE DATABASE day8 CHARACTER SET utf8mb4;
+   CREATE USER 'day8'@'127.0.0.1' IDENTIFIED BY 'a long password';
+   GRANT ALL PRIVILEGES ON day8.* TO 'day8'@'127.0.0.1';
+   ```
+2. **Install Python 3 with PyMySQL**: `apt install python3-pymysql` on Debian and Ubuntu, `dnf install python3-PyMySQL` on Fedora, or `pip install pymysql`.
+3. **Start the bridge** on the computer where the database runs:
+   ```bash
+   D8_MYSQL_USER=day8 D8_MYSQL_PASSWORD='a long password' D8_MYSQL_DATABASE=day8 \
+   D8_BRIDGE_TOKEN='another long password' python3 bridge/d8_mysql_bridge.py
+   ```
+   It prints `[d8-mysql-bridge] listening on http://127.0.0.1:3307`. To see whether it reaches the database:
+   ```bash
+   curl -H 'Authorization: Bearer another long password' http://127.0.0.1:3307/health
+   ```
+   The answer is `{"ok":true}`, or the reason why not.
+4. **Let resources call it.** In `day8.cfg`, add the bridge's address to the hosts that are there already:
    ```cfg
    day8_httpAllow "127.0.0.1, day8.steelhullstudio.nl"
    ```
-3. Set `Config.Endpoint` and `Config.Token` in `resources/d8-mysql/config.lua` (never commit tokens to git).
-4. Add `ensure d8-mysql` to `resources/resources.cfg` before ORP or other resources that depend on it.
+5. **Give the resource the same token.** In `day8.secrets.cfg`, next to `day8.cfg`:
+   ```cfg
+   d8-mysql.Token "another long password"
+   ```
+6. **Start the resource**: `ensure d8-mysql` in `resources/resources.cfg`, above the resources that need it.
+
+### Settings of the bridge
+
+| Variable | Default | What it is |
+|---|---|---|
+| `D8_MYSQL_USER`, `D8_MYSQL_PASSWORD`, `D8_MYSQL_DATABASE` | none, required | The user and database from step 1 |
+| `D8_MYSQL_HOST`, `D8_MYSQL_PORT` | `127.0.0.1`, `3306` | Where the database is |
+| `D8_BRIDGE_BIND`, `D8_BRIDGE_PORT` | `127.0.0.1`, `3307` | Where the bridge listens |
+| `D8_BRIDGE_TOKEN` | empty | The token the resource has to send. Always set one |
+
+### Keep it running
+
+`bridge/d8-mysql-bridge.service` is a systemd service for it. Copy this repository to `/opt/day8-mysql`, put the variables in `/etc/day8/d8-mysql-bridge.env` (one `NAME=value` per line, readable by root only), copy the service file to `/etc/systemd/system/` and run `systemctl enable --now d8-mysql-bridge`.
+
+### Your game server runs in a container (Pterodactyl, Docker)
+
+Inside a container `127.0.0.1` is the container itself. Let the bridge listen on the host's address in the container network, `172.18.0.1` with Pterodactyl, and use that address everywhere:
+
+- `D8_BRIDGE_BIND=172.18.0.1` for the bridge;
+- `day8_httpAllow "172.18.0.1, day8.steelhullstudio.nl"` in `day8.cfg`;
+- `d8-mysql.Endpoint "http://172.18.0.1:3307"` in `day8.cfg`.
+
+Never let the bridge listen on an address that can be reached from the internet: the token travels without encryption.
+
+### Settings of the resource
+
+In `resources/d8-mysql/config.lua`, or as `d8-mysql.<name>` in `day8.cfg`: `Endpoint` (`http://127.0.0.1:3307`), `Token`, `SlowQueryMs` (200; a slower query gets a line in the server's console) and `Debug` (false).
